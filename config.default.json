@@ -1,0 +1,108 @@
+{
+  "backend": "vmix",
+
+  "vmix": { "host": "127.0.0.1", "port": 8088, "pollMs": 150 },
+  "obs": {
+    "host": "127.0.0.1",
+    "port": 4455,
+    "password": "",
+    "cutTransition": "Cut",
+    "blackScene": "BLACK",
+    "forceStudioMode": true
+  },
+
+  "sources": [
+    { "id": "CAM1", "label": "CAM 1", "vmix": 1, "obs": "CAM 1" },
+    { "id": "CAM2", "label": "CAM 2", "vmix": 2, "obs": "CAM 2" },
+    { "id": "CAM3", "label": "CAM 3", "vmix": 3, "obs": "CAM 3" },
+    { "id": "CAM4", "label": "CAM 4", "vmix": 4, "obs": "CAM 4" },
+    { "id": "VT1",  "label": "VT 1",  "vmix": 5, "obs": "VT 1" },
+    { "id": "VT2",  "label": "VT 2",  "vmix": 6, "obs": "VT 2" },
+    { "id": "BARS", "label": "BARS",  "vmix": 7, "obs": "BARS" }
+  ],
+
+  "graphics": {
+    "LT":     { "label": "LOWER 3RD", "vmix": { "input": "LowerThird", "overlay": 1 },
+                "obs": { "scene": "GFX", "source": "LowerThird",
+                         "fields": { "Name.Text": "LT Name", "Title.Text": "LT Title" } } },
+    "BUG":    { "label": "BUG",       "vmix": { "input": "Bug", "overlay": 2 },
+                "obs": { "scene": "GFX", "source": "Bug" } },
+    "TICKER": { "label": "TICKER",    "vmix": { "input": "Ticker", "overlay": 3 },
+                "obs": { "scene": "GFX", "source": "Ticker",
+                         "fields": { "Message.Text": "Ticker Text" } } },
+    "FULL":   { "label": "FULL GFX",  "vmix": { "input": "FullScreen", "overlay": 4 },
+                "obs": { "scene": "GFX", "source": "FullScreen" } }
+  },
+
+  "layers": {
+    "PIP":   { "label": "PIP CAM2", "vmix": { "input": 1, "layer": 1 },
+               "obs": { "scene": "CAM 1", "source": "PIP CAM 2" } },
+    "SPLIT": { "label": "SPLIT",    "vmix": { "input": 1, "layer": 2 },
+               "obs": { "scene": "CAM 1", "source": "Split Frame" } }
+  },
+
+  "cg": [
+    { "label": "BUDI",    "sub": "Reporter",  "graphic": "LT",
+      "fields": { "Name.Text": "Budi Santoso", "Title.Text": "Reporter" } },
+    { "label": "SARI",    "sub": "Anchor",    "graphic": "LT",
+      "fields": { "Name.Text": "Sari Dewi", "Title.Text": "News Anchor" } },
+    { "label": "NARSUM",  "sub": "Guest",     "graphic": "LT",
+      "fields": { "Name.Text": "Dr. Andi Wijaya", "Title.Text": "Pengamat Ekonomi" } },
+    { "label": "LIVE",    "sub": "Location",  "graphic": "LT",
+      "fields": { "Name.Text": "LIVE", "Title.Text": "Jakarta" } },
+    { "label": "TICKER A","sub": "Headline",  "graphic": "TICKER",
+      "fields": { "Message.Text": "Breaking news: example headline goes here" } }
+  ],
+
+  "pages": {
+    "switcher": {
+      "32": [
+        [{"pgm":"CAM1"},{"pgm":"CAM2"},{"pgm":"CAM3"},{"pgm":"CAM4"},{"pgm":"VT1"},{"pgm":"VT2"},{"pgm":"BARS"},{"do":"ftb"}],
+        [{"pvw":"CAM1"},{"pvw":"CAM2"},{"pvw":"CAM3"},{"pvw":"CAM4"},{"pvw":"VT1"},{"pvw":"VT2"},{"pvw":"BARS"},{"do":"auto"}],
+        [{"gfx":"LT"},{"gfx":"BUG"},{"gfx":"TICKER"},{"gfx":"FULL"},{"layer":"PIP"},{"layer":"SPLIT"},null,{"do":"cut"}],
+        [{"cg":0},{"cg":1},{"cg":2},{"cg":3},{"page":"cg"},{"do":"rec"},{"do":"stream"},{"do":"take"}]
+      ],
+      "15": [
+        [{"pgm":"CAM1"},{"pgm":"CAM2"},{"pgm":"CAM3"},{"pgm":"VT1"},{"do":"cut"}],
+        [{"pvw":"CAM1"},{"pvw":"CAM2"},{"pvw":"CAM3"},{"pvw":"VT1"},{"do":"auto"}],
+        [{"gfx":"LT"},{"gfx":"BUG"},{"layer":"PIP"},{"page":"cg"},{"do":"ftb"}]
+      ],
+      "8": [
+        [{"pgm":"CAM1"},{"pgm":"CAM2"},{"pgm":"CAM3"},{"do":"cut"}],
+        [{"pvw":"CAM1"},{"pvw":"CAM2"},{"pvw":"CAM3"},{"do":"auto"}]
+      ],
+      "6": [
+        [{"pvw":"CAM1"},{"pvw":"CAM2"},{"do":"cut"}],
+        [{"gfx":"LT"},{"gfx":"BUG"},{"do":"auto"}]
+      ]
+    },
+    "cg": {
+      "32": [
+        [{"cg":0},{"cg":1},{"cg":2},{"cg":3},{"cg":4},null,null,{"page":"switcher"}],
+        [{"gfx":"LT"},{"gfx":"TICKER"},{"gfx":"BUG"},{"gfx":"FULL"},null,null,null,{"do":"take"}],
+        [null,null,null,null,null,null,null,null],
+        [{"pvw":"CAM1"},{"pvw":"CAM2"},{"pvw":"CAM3"},{"pvw":"CAM4"},null,null,{"do":"cut"},{"do":"auto"}]
+      ],
+      "15": [
+        [{"cg":0},{"cg":1},{"cg":2},{"cg":3},{"page":"switcher"}],
+        [{"cg":4},null,null,null,{"do":"take"}],
+        [{"gfx":"LT"},{"gfx":"TICKER"},{"gfx":"BUG"},{"gfx":"FULL"},{"do":"auto"}]
+      ],
+      "8": [
+        [{"cg":0},{"cg":1},{"cg":2},{"page":"switcher"}],
+        [{"gfx":"LT"},{"gfx":"TICKER"},{"gfx":"BUG"},{"do":"take"}]
+      ]
+    }
+  },
+
+  "decks": [
+    { "serial": "*", "page": "switcher", "brightness": 70 },
+    { "serial": "*", "page": "cg",       "brightness": 70 }
+  ],
+
+  "dials": ["tbar", "pvwScroll", null, null],
+
+  "panel": { "port": 8930, "lan": true, "allowRemoteConfig": false, "page": "switcher", "size": "32" },
+
+  "appearance": { "theme": "broadcast-dark", "brightness": 70 }
+}

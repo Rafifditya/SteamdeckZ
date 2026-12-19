@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>SwitchDeck</title>
+  <link rel="icon" href="/icon.png">
+  <link rel="preload" href="/fonts/outfit-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="logo"><i></i><i></i><i></i><i></i></div><div>SWITCHDECK<br><small id="backendName">vMix</small></div></div>
+    <nav class="tabs" id="mainTabs">
+      <button data-view="panel" class="active">Panel</button>
+      <button data-view="settings">Settings</button>
+    </nav>
+    <div class="readouts">
+      <div class="readout pgm"><b>PGM</b><span id="roPgm">—</span></div>
+      <div class="readout pvw"><b>PVW</b><span id="roPvw">—</span></div>
+      <span class="pill" id="pillConn"><i class="dot"></i><span>Offline</span></span>
+      <span class="pill" id="pillDecks" title="Stream Decks connected">▦ <span>0</span></span>
+      <span class="pill live" id="pillRec" hidden><i class="dot"></i>REC</span>
+      <span class="pill live" id="pillLive" hidden><i class="dot"></i>LIVE</span>
+      <span class="clock" id="clock"></span>
+    </div>
+  </header>
+
+  <main>
+    <section class="view active" id="panelView">
+      <div class="panel-head">
+        <div class="seg" id="pageTabs"></div>
+        <div class="seg" id="sizeTabs"></div>
+        <span class="spacer"></span>
+        <span class="hint" id="kbdHint">Keys: 1–9 preview · ⇧1–9 program · Space cut · Enter auto</span>
+      </div>
+      <div class="surface">
+        <div class="deck" id="deck"></div>
+        <div class="tbar" id="tbar">
+          <label>T-BAR</label>
+          <div class="track"><div class="fill"></div><div class="handle"></div></div>
+          <span class="val">0%</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="settingsView">
+      <aside class="snav" id="snav"></aside>
+      <div class="scontent" id="scontent"></div>
+    </section>
+  </main>
+
+  <div class="savebar" id="savebar">
+    <span id="saveMsg">You have unsaved changes</span>
+    <button class="btn ghost" id="btnDiscard">Discard</button>
+    <button class="btn primary" id="btnSave">Save &amp; apply</button>
+  </div>
+  <div class="toasts" id="toasts"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+{
+  "name": "switchdeck",
+  "version": "1.0.0",
+  "description": "Stream Deck video switcher for vMix and OBS",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "headless": "node src/cli.js",
+    "headless:dev": "node src/cli.js --config ./config.json --no-hardware",
+    "mock": "node test/mock-vmix.js 8088",
+    "test": "node --test test/*.test.js",
+    "icons": "node scripts/make-icon.js",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "dist:dir": "electron-builder --dir"
+  },
+  "keywords": [],
+  "author": "SCM Broadcast Support",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@elgato-stream-deck/node": "^7.9.0",
+    "@napi-rs/canvas": "^1.2.1",
+    "express": "^5.3.0",
+    "fast-xml-parser": "^5.12.1",
+    "obs-websocket-js": "^5.0.8",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "productName": "SwitchDeck",
+  "type": "module",
+  "homepage": "https://github.com/Rafifditya/SteamdeckZ",
+  "repository": {
+    "type": "git",
+    "url": "git+ssh://git@github.com/Rafifditya/SteamdeckZ.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "build": {
+    "appId": "id.co.scm.switchdeck",
+    "productName": "SwitchDeck",
+    "copyright": "Copyright © 2026 SCM Broadcast Support",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron/**",
+      "src/**",
+      "panel/**",
+      "assets/**",
+      "config.default.json",
+      "build/icon.png",
+      "package.json",
+      "!**/*.map"
+    ],
+    "asarUnpack": [
+      "assets/fonts/**",
+      "node_modules/@napi-rs/**",
+      "node_modules/node-hid/**"
+    ],
+    "npmRebuild": false,
+    "artifactName": "${productName}-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "category": "public.app-category.video",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist"
+    },
+    "dmg": {
+      "title": "SwitchDeck ${version}",
+      "contents": [
+        {
+          "x": 150,
+          "y": 190
+        },
+        {
+          "x": 390,
+          "y": 190,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "window": {
+        "width": 540,
+        "height": 380
+      }
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "SwitchDeck",
+      "artifactName": "${productName}-Setup-${version}-x64.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}-x64.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "AudioVideo"
+    }
+  }
+}
