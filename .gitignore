@@ -4,3 +4,9 @@ config.json
 *.log
 .DS_Store
 Thumbs.db
+plugin/node_modules/
+plugin/id.co.scm.steamdeckz.sdPlugin/bin/
+plugin/id.co.scm.steamdeckz.sdPlugin/assets/
+plugin/id.co.scm.steamdeckz.sdPlugin/pi/
+plugin/id.co.scm.steamdeckz.sdPlugin/logs/
+plugin/id.co.scm.steamdeckz.sdPlugin/manifest.json

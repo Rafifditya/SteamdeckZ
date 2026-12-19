@@ -1,4 +1,4 @@
-// SwitchDeck settings editor. Edits a draft copy of the config; nothing touches the
+// SteamdeckZ settings editor. Edits a draft copy of the config; nothing touches the
 // running show until "Save & apply" passes server-side validation.
 import { applyTheme, toast } from './app.js';
 
@@ -62,7 +62,7 @@ export class Settings {
     if (!this.app.canConfigure) {
       this.nav.replaceChildren();
       this.content.replaceChildren(h('div', { class: 'locked' }, h('div', {}, h('b', { text: 'Settings are locked on this device' }),
-        'Open settings on the SwitchDeck computer, or enable “Allow settings from LAN” there.')));
+        'Open settings on the SteamdeckZ computer, or enable “Allow settings from LAN” there.')));
       return;
     }
     if (!this.draft) this.draft = clone(this.app.config);
@@ -204,7 +204,7 @@ export class Settings {
     const st = this.app.status;
     const live = st.backend === d.backend;
     return [
-      this.header('Connection', 'Choose the production software SwitchDeck controls. The connection is live-switchable: saving reconnects immediately without restarting the app.'),
+      this.header('Connection', 'Choose the production software SteamdeckZ controls. The connection is live-switchable: saving reconnects immediately without restarting the app.'),
       h('div', { class: 'backend-pick' },
         pick('vmix', 'vMix', 'Web Controller API (HTTP 8088) · tally via XML'),
         pick('obs', 'OBS Studio', 'obs-websocket v5 (OBS 28+) · Studio Mode')),
@@ -478,7 +478,7 @@ export class Settings {
       h('td', {}, this.iconBtn('trash', 'Remove', () => { d.decks.splice(i, 1); this.render(); }))));
     const dialRoles = [['', '— none —'], ['tbar', 'T-bar (turn) · AUTO (press)'], ['pvwScroll', 'Scroll preview (turn) · CUT (press)']];
     return [
-      this.header('Stream Decks', 'Plug in as many Stream Decks as you like — XL, MK.2, +, Mini, Neo. Each one gets a page. Pin a page to a specific deck by serial, or use “Any deck” to fill in plug-in order. Quit the Elgato Stream Deck app while SwitchDeck runs; it holds the USB device.'),
+      this.header('Stream Decks', 'Plug in as many Stream Decks as you like — XL, MK.2, +, Mini, Neo. Each one gets a page. Pin a page to a specific deck by serial, or use “Any deck” to fill in plug-in order. Quit the Elgato Stream Deck app while SteamdeckZ runs; it holds the USB device.'),
       h('div', { class: 'card' }, h('h3', { text: 'Connected now' }),
         connected.length ? h('table', { class: 'list' }, h('thead', {}, h('tr', {}, ...['Model', 'Serial', 'Keys', 'Showing page'].map((t) => h('th', { text: t })))),
           h('tbody', {}, ...connected.map((x) => h('tr', {}, h('td', { text: x.model }), h('td', {}, h('code', { text: x.serial })), h('td', { text: x.keys }), h('td', {}, h('span', { class: 'chip', text: x.page }))))))
@@ -510,7 +510,7 @@ export class Settings {
     const d = this.draft;
     const pages = Object.keys(d.pages).map((p) => [p, p]);
     return [
-      this.header('Panel & network', 'The touch panel is served by SwitchDeck itself, so any tablet or phone on the same network can be a control surface.'),
+      this.header('Panel & network', 'The touch panel is served by SteamdeckZ itself, so any tablet or phone on the same network can be a control surface.'),
       h('div', { class: 'card' }, h('h3', { text: 'Open on a tablet' }),
         d.panel.lan && this.app.lan.length ? h('div', { class: 'urls' }, ...this.app.lan.map((u) => h('code', { text: u })))
           : h('div', { class: 'empty-state', text: 'LAN access is off — enable it below.' })),
@@ -530,7 +530,7 @@ export class Settings {
     return [
       this.header('Backup & JSON', 'Export your show setup to move it to another machine, keep versions per program, or edit everything as JSON.'),
       h('div', { class: 'card' }, h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap' } },
-        h('a', { class: 'btn', href: '/api/config/export', download: 'switchdeck-config.json', text: '⬇ Export config' }),
+        h('a', { class: 'btn', href: '/api/config/export', download: 'steamdeckz-config.json', text: '⬇ Export config' }),
         h('label', { class: 'btn', text: '⬆ Import config…' }, h('input', { type: 'file', accept: '.json,application/json', hidden: true, onchange: async (e) => {
           try { const cfg = JSON.parse(await e.target.files[0].text()); this.draft = { ...cfg, obs: { ...cfg.obs, hasPassword: this.app.config.obs.hasPassword } }; this.render(); toast('Imported — review and Save & apply', 'ok'); }
           catch (err) { toast(`Not a valid config file: ${err.message}`, 'error'); }
@@ -552,6 +552,6 @@ export class Settings {
   s_logs() {
     const box = h('div', { class: 'log' }, ...this.app.logs.map((e) => this.logLine(e)));
     setTimeout(() => (box.scrollTop = box.scrollHeight));
-    return [this.header('Activity log', `Connections, devices and errors. SwitchDeck ${this.app.version ?? ''}`), box];
+    return [this.header('Activity log', `Connections, devices and errors. SteamdeckZ ${this.app.version ?? ''}`), box];
   }
 }

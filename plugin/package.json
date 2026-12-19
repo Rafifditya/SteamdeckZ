@@ -1,0 +1,24 @@
+{
+  "name": "steamdeckz-streamdeck-plugin",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "node build.mjs",
+    "pack": "node build.mjs && streamdeck pack id.co.scm.steamdeckz.sdPlugin --output ../dist --force",
+    "validate": "streamdeck validate id.co.scm.steamdeckz.sdPlugin",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.8",
+    "@resvg/resvg-wasm": "^2.6.2"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.7",
+    "esbuild": "^0.28.2"
+  },
+  "private": true,
+  "type": "module"
+}

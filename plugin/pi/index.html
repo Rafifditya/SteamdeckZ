@@ -1,0 +1,110 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>SteamdeckZ</title>
+<style>
+  @font-face { font-family: Outfit; font-weight: 600; src: url('../assets/Outfit-600.ttf'); }
+  :root { --bg: #2d2d2d; --field: #3d3d3d; --line: #4a4a4a; --text: #d8d8d8; --muted: #969696; --accent: #2563eb; --ok: #22c55e; --bad: #ef4444; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 8px 10px 16px 0; background: var(--bg); color: var(--text); font: 9pt -apple-system, 'Segoe UI', system-ui, sans-serif; -webkit-user-select: none; user-select: none; }
+  .row { display: flex; align-items: center; min-height: 30px; margin: 2px 0; }
+  .row > label:first-child { width: 96px; flex-shrink: 0; text-align: right; padding-right: 10px; color: var(--muted); }
+  .row .ctl { flex: 1; display: flex; gap: 6px; align-items: center; min-width: 0; }
+  input[type=text], input[type=number], input[type=password], select {
+    flex: 1; min-width: 0; height: 26px; padding: 0 7px; background: var(--field); color: var(--text); border: 1px solid transparent; border-radius: 3px; font: inherit; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  input[type=checkbox] { accent-color: var(--accent); width: 15px; height: 15px; margin: 0; }
+  button { height: 26px; padding: 0 10px; border: 0; border-radius: 3px; background: var(--field); color: var(--text); font: inherit; cursor: pointer; }
+  button:hover { background: #4a4a4a; } button.primary { background: var(--accent); color: #fff; }
+  .x { width: 26px; padding: 0; color: var(--muted); }
+  h4 { margin: 14px 0 4px 96px; font: 600 10pt Outfit, -apple-system, sans-serif; letter-spacing: .04em; color: #fff; }
+  .hint { margin: 2px 0 6px 106px; color: var(--muted); font-size: 8.5pt; line-height: 1.4; }
+  .status { margin: 0 0 6px 106px; display: flex; align-items: center; gap: 7px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); flex-shrink: 0; }
+  .dot.ok { background: var(--ok); }
+  details { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 4px; }
+  summary { cursor: pointer; margin-left: 96px; padding: 6px 0 6px 10px; font: 600 10pt Outfit, -apple-system, sans-serif; color: #fff; list-style: none; }
+  summary::before { content: '▸ '; color: var(--muted); } details[open] summary::before { content: '▾ '; }
+  .seg { display: flex; flex: 1; background: var(--field); border-radius: 3px; padding: 2px; gap: 2px; }
+  .seg button { flex: 1; height: 22px; background: none; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .fields .frow { display: flex; gap: 4px; margin: 3px 0; }
+  [hidden] { display: none !important; }
+  .brand { margin: 14px 0 0 106px; color: #6b6b6b; font-size: 8pt; }
+</style>
+</head>
+<body>
+  <div class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span>
+    <button id="refresh" title="Reload inputs / scenes" style="margin-left:auto">↻</button></div>
+
+  <!-- program / preview -->
+  <section data-for="program preview">
+    <div class="row"><label id="srcLabel">Source</label><div class="ctl"><input type="text" data-s="source" list="dlSources" placeholder="input # / title"></div></div>
+    <div class="row"><label>Key label</label><div class="ctl"><input type="text" data-s="label" placeholder="auto (input name)" maxlength="16"></div></div>
+    <p class="hint" data-for="program">Cuts this source straight to Program. Red = on air.</p>
+    <p class="hint" data-for="preview">Puts this source on Preview. Green = preview, red dot = also on air.</p>
+  </section>
+
+  <!-- dsk / layer / cg share target fields -->
+  <section data-for="dsk layer cg">
+    <div class="row"><label>Key label</label><div class="ctl"><input type="text" data-s="label" maxlength="16" placeholder="e.g. LOWER 3RD"></div></div>
+    <div class="row" data-for="cg"><label>Sub-label</label><div class="ctl"><input type="text" data-s="sub" maxlength="16" placeholder="e.g. Reporter"></div></div>
+    <div data-backend="vmix">
+      <div class="row"><label data-for="dsk cg">Title input</label><label data-for="layer">Input</label><div class="ctl"><input type="text" data-s="vmixInput" list="dlVmixInputs" placeholder="input # / title"></div></div>
+      <div class="row" data-for="dsk cg"><label>Overlay</label><div class="ctl"><select data-s="overlay"><option value="1">Overlay 1</option><option value="2">Overlay 2</option><option value="3">Overlay 3</option><option value="4">Overlay 4</option></select></div></div>
+      <div class="row" data-for="layer"><label>Layer</label><div class="ctl"><select data-s="layer"></select></div></div>
+    </div>
+    <div data-backend="obs">
+      <div class="row"><label>Scene</label><div class="ctl"><input type="text" data-s="obsScene" list="dlObsScenes" placeholder="e.g. GFX"></div></div>
+      <div class="row"><label>Source</label><div class="ctl"><input type="text" data-s="obsSource" list="dlObsSources" placeholder="scene item to toggle"></div></div>
+    </div>
+    <p class="hint" data-for="dsk">Puts this graphic on/off air. Orange = on air.</p>
+    <p class="hint" data-for="layer">Toggles a layer (PIP, split frame) inside a source.</p>
+  </section>
+
+  <section data-for="cg">
+    <h4>Text</h4>
+    <div class="fields" id="fields"></div>
+    <div class="row"><label></label><div class="ctl"><button id="addField">+ Add field</button></div></div>
+    <div class="row"><label>Take on press</label><div class="ctl"><input type="checkbox" data-s="takeOnPress"><span style="color:var(--muted)">load and put on air in one press</span></div></div>
+    <p class="hint">Press loads this text into the graphic and arms it (blue). Use a TAKE key to put it on/off air.</p>
+  </section>
+
+  <section data-for="cut auto ftb take rec stream">
+    <p class="hint" data-for="cut">Hard cut Preview → Program.</p>
+    <p class="hint" data-for="auto">vMix: Transition 1 · OBS: the transition selected in OBS.</p>
+    <p class="hint" data-for="ftb">Fade to black. vMix FTB · OBS switches to the black scene set below.</p>
+    <p class="hint" data-for="take">Puts the last loaded CG on/off air — works across pages and devices.</p>
+    <p class="hint" data-for="rec">Starts / stops recording. Red while recording.</p>
+    <p class="hint" data-for="stream">Starts / stops streaming. Red while live.</p>
+  </section>
+  <section data-for="tbar"><p class="hint">Turn: move the T-bar (completes at 100%). Push: AUTO. Tap the screen: CUT.</p></section>
+
+  <details id="conn">
+    <summary>Connection &amp; theme</summary>
+    <div class="row"><label>Software</label><div class="ctl"><div class="seg" id="backendSeg"><button data-b="vmix">vMix</button><button data-b="obs">OBS Studio</button></div></div></div>
+    <div data-gbackend="vmix">
+      <div class="row"><label>vMix host</label><div class="ctl"><input type="text" data-g="vmixHost" placeholder="127.0.0.1"><input type="number" data-g="vmixPort" style="flex:0 0 70px" placeholder="8088"></div></div>
+      <p class="hint">vMix → Settings → Web Controller → enable.</p>
+    </div>
+    <div data-gbackend="obs">
+      <div class="row"><label>OBS host</label><div class="ctl"><input type="text" data-g="obsHost" placeholder="127.0.0.1"><input type="number" data-g="obsPort" style="flex:0 0 70px" placeholder="4455"></div></div>
+      <div class="row"><label>Password</label><div class="ctl"><input type="password" data-g="obsPassword" autocomplete="off"></div></div>
+      <div class="row"><label>CUT transition</label><div class="ctl"><input type="text" data-g="cutTransition" list="dlObsTransitions"></div></div>
+      <div class="row"><label>Black scene</label><div class="ctl"><input type="text" data-g="blackScene" list="dlObsScenes"></div></div>
+      <p class="hint">OBS → Tools → WebSocket Server Settings. Studio Mode is enabled automatically.</p>
+    </div>
+    <div class="row"><label>Theme</label><div class="ctl"><select data-g="theme">
+      <option value="broadcast-dark">Broadcast Dark</option><option value="ba-light">BA Light</option><option value="studio-graphite">Studio Graphite</option>
+      <option value="midnight">Midnight</option><option value="high-contrast">High Contrast</option></select></div></div>
+    <p class="hint">Connection and theme are shared by every SteamdeckZ key.</p>
+  </details>
+  <div class="brand">SteamdeckZ · SCM Broadcast Support</div>
+
+  <datalist id="dlSources"></datalist><datalist id="dlVmixInputs"></datalist><datalist id="dlObsScenes"></datalist>
+  <datalist id="dlObsSources"></datalist><datalist id="dlObsText"></datalist><datalist id="dlVmixFields"></datalist><datalist id="dlObsTransitions"></datalist>
+  <script src="pi.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
-  "name": "switchdeck",
+  "name": "steamdeckz",
   "version": "1.0.0",
   "description": "Stream Deck video switcher for vMix and OBS",
   "main": "electron/main.js",
@@ -30,7 +30,7 @@
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
   },
-  "productName": "SwitchDeck",
+  "productName": "SteamdeckZ",
   "type": "module",
   "homepage": "https://github.com/Rafifditya/SteamdeckZ",
   "repository": {
@@ -41,8 +41,8 @@
     "node": ">=20"
   },
   "build": {
-    "appId": "id.co.scm.switchdeck",
-    "productName": "SwitchDeck",
+    "appId": "id.co.scm.steamdeckz",
+    "productName": "SteamdeckZ",
     "copyright": "Copyright © 2026 SCM Broadcast Support",
     "directories": {
       "output": "dist",
@@ -72,25 +72,19 @@
         {
           "target": "dmg",
           "arch": [
-            "arm64",
-            "x64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "arm64",
-            "x64"
+            "universal"
           ]
         }
       ],
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
-      "entitlementsInherit": "build/entitlements.mac.plist"
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "x64ArchFiles": "Contents/Resources/app.asar.unpacked/node_modules/**",
+      "artifactName": "steamdeckz-Mac.${ext}"
     },
     "dmg": {
-      "title": "SwitchDeck ${version}",
+      "title": "SteamdeckZ ${version}",
       "contents": [
         {
           "x": 150,
@@ -131,11 +125,11 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "SwitchDeck",
-      "artifactName": "${productName}-Setup-${version}-x64.${ext}"
+      "shortcutName": "SteamdeckZ",
+      "artifactName": "steamdeckz-win.${ext}"
     },
     "portable": {
-      "artifactName": "${productName}-Portable-${version}-x64.${ext}"
+      "artifactName": "steamdeckz-win-portable.${ext}"
     },
     "linux": {
       "target": [

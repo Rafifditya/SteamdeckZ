@@ -35,7 +35,26 @@ export class ObsBackend extends EventEmitter {
     });
   }
 
-  setConfig(config) { this.config = config; }
+  setConfig(config) {
+    this.config = config;
+    if (this.connected) this.prime().catch(() => {});
+  }
+
+  /** Fetch state for scene items / text inputs referenced by a new config without a full resync. */
+  async prime() {
+    const c = this.config ?? {};
+    let changed = false;
+    const refs = [...Object.values(c.graphics ?? {}), ...Object.values(c.layers ?? {})].map((x) => x.obs).filter((r) => r?.scene && r?.source);
+    for (const { scene, source } of refs) {
+      if (this.items.has(scene + '\u0000' + source)) continue;
+      try { await this.item(scene, source); changed = true; } catch { /* not in OBS (yet) */ }
+    }
+    for (const g of Object.values(c.graphics ?? {})) for (const inputName of Object.values(g.obs?.fields ?? {})) {
+      if (!inputName || this.texts.has(inputName)) continue;
+      try { const { inputSettings } = await this.call('GetInputSettings', { inputName }); this.texts.set(inputName, inputSettings.text ?? ''); changed = true; } catch {}
+    }
+    if (changed) this.emit('change');
+  }
 
   start() { this.stopped = false; this.connect(); }
   stop() { this.stopped = true; clearTimeout(this.retryTimer); this.obs.disconnect().catch(() => {}); }

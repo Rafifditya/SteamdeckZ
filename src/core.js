@@ -1,4 +1,4 @@
-// SwitchDeck core: config, active backend, surfaces (Stream Decks + touch panels), logging.
+// SteamdeckZ core: config, active backend, surfaces (Stream Decks + touch panels), logging.
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';

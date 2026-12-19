@@ -1,4 +1,4 @@
-// SwitchDeck UI shell: live touch panel + settings host.
+// SteamdeckZ UI shell: live touch panel + settings host.
 import { Settings } from './settings.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -186,4 +186,4 @@ async function boot() {
   connect();
   tick(); setInterval(tick, 1000);
 }
-boot().catch((e) => { document.body.innerHTML = `<div class="locked"><div><b>SwitchDeck engine not reachable</b>${e.message}</div></div>`; });
+boot().catch((e) => { document.body.innerHTML = `<div class="locked"><div><b>SteamdeckZ engine not reachable</b>${e.message}</div></div>`; });

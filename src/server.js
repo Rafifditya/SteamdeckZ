@@ -30,7 +30,7 @@ export function startServer(core) {
   app.use(express.static(PANEL_DIR));
 
   const canConfigure = (req) => isLocal(req) || core.config.panel?.allowRemoteConfig;
-  const guard = (req, res, next) => canConfigure(req) ? next() : res.status(403).json({ error: 'Settings can only be changed on the SwitchDeck computer (enable "Allow settings from LAN" to change this).' });
+  const guard = (req, res, next) => canConfigure(req) ? next() : res.status(403).json({ error: 'Settings can only be changed on the SteamdeckZ computer (enable "Allow settings from LAN" to change this).' });
 
   app.get('/api/bootstrap', (req, res) => {
     res.json({
@@ -48,7 +48,7 @@ export function startServer(core) {
     catch (e) { res.status(502).json({ error: e.message }); }
   });
   app.get('/api/config/export', guard, (_req, res) => {
-    res.setHeader('Content-Disposition', 'attachment; filename="switchdeck-config.json"');
+    res.setHeader('Content-Disposition', 'attachment; filename="steamdeckz-config.json"');
     res.json(core.publicConfig());
   });
   app.put('/api/config', guard, (req, res) => {

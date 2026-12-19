@@ -1,4 +1,4 @@
-// SwitchDeck desktop shell. The engine (vMix/OBS + Stream Deck + panel server) runs in
+// SteamdeckZ desktop shell. The engine (vMix/OBS + Stream Deck + panel server) runs in
 // the main process; the window is the same touch panel that tablets open over the LAN.
 import { app, BrowserWindow, Menu, shell, dialog, nativeTheme, powerSaveBlocker } from 'electron';
 import path from 'node:path';
@@ -11,7 +11,7 @@ const isMac = process.platform === 'darwin';
 
 // Portable Windows build keeps its config next to the .exe.
 const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
-if (portableDir) app.setPath('userData', path.join(portableDir, 'SwitchDeck-data'));
+if (portableDir) app.setPath('userData', path.join(portableDir, 'SteamdeckZ-data'));
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
@@ -24,7 +24,7 @@ async function boot() {
   try {
     srv = await startServer(core);
   } catch (e) {
-    dialog.showErrorBox('SwitchDeck', `Could not start the panel server on port ${core.config.panel.port}.\n\n${e.message}\n\nChange "panel.port" in Settings or close the other app using it.`);
+    dialog.showErrorBox('SteamdeckZ', `Could not start the panel server on port ${core.config.panel.port}.\n\n${e.message}\n\nChange "panel.port" in Settings or close the other app using it.`);
     app.quit();
     return;
   }
@@ -38,7 +38,7 @@ async function boot() {
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 800, minWidth: 900, minHeight: 600,
-    title: 'SwitchDeck',
+    title: 'SteamdeckZ',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#0a0c10' : '#f3f5fd',
     titleBarStyle: isMac ? 'hiddenInset' : 'default',
     trafficLightPosition: { x: 14, y: 16 },
@@ -78,7 +78,7 @@ function buildMenu() {
     { role: 'windowMenu' },
     {
       role: 'help',
-      submenu: [{ label: `SwitchDeck ${app.getVersion()}`, enabled: false }],
+      submenu: [{ label: `SteamdeckZ ${app.getVersion()}`, enabled: false }],
     },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));

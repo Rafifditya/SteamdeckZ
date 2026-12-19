@@ -16,20 +16,49 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with: { node-version: 22, cache: npm, cache-dependency-path: '**/package-lock.json' }
       - run: npm ci
+      - run: npm ci
+        working-directory: plugin
       - run: npm test
+      - name: Plugin tests (engine + end-to-end protocol)
+        run: npm run build && npm test
+        working-directory: plugin
 
-  build:
+  plugin:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: '**/package-lock.json' }
+      - run: npm ci
+      - run: npm ci
+        working-directory: plugin
+      - name: Version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#v}"
+      - name: Build, validate and pack
+        working-directory: plugin
+        run: |
+          npm run build
+          npx streamdeck validate id.co.scm.steamdeckz.sdPlugin
+          npx streamdeck pack id.co.scm.steamdeckz.sdPlugin --output ../dist --force
+          mv ../dist/id.co.scm.steamdeckz.streamDeckPlugin ../dist/steamdeckz-plugin-for-streamdeck.streamDeckPlugin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: steamdeckz-plugin
+          path: dist/steamdeckz-plugin-for-streamdeck.streamDeckPlugin
+          if-no-files-found: error
+
+  app:
     needs: test
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-14
-            target: mac
-          - os: windows-latest
-            target: win
+          - { os: macos-14, target: mac }
+          - { os: windows-latest, target: win }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +66,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
 
-      # One runner builds both Apple Silicon and Intel: install the canvas binary for each arch.
+      # One universal .dmg: needs the canvas binary for both Apple Silicon and Intel.
       - name: Native modules for both Mac architectures
         if: matrix.target == 'mac'
         run: |
@@ -50,7 +79,7 @@ jobs:
         run: npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#v}"
 
       # Signed + notarized when Apple secrets exist; otherwise ad-hoc signed (required on Apple Silicon).
-      - name: Build macOS
+      - name: Build macOS (steamdeckz-Mac.dmg)
         if: matrix.target == 'mac'
         env:
           CSC_LINK: ${{ secrets.MAC_CERT_P12_BASE64 }}
@@ -66,7 +95,7 @@ jobs:
             CSC_IDENTITY_AUTO_DISCOVERY=false npx electron-builder --mac --publish never -c.mac.identity=-
           fi
 
-      - name: Build Windows
+      - name: Build Windows (steamdeckz-win.exe + portable)
         if: matrix.target == 'win'
         env:
           CSC_LINK: ${{ secrets.WIN_CERT_PFX_BASE64 }}
@@ -78,21 +107,30 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SwitchDeck-${{ matrix.target }}
+          name: steamdeckz-${{ matrix.target }}
           path: |
-            dist/*.dmg
-            dist/*.zip
-            dist/*.exe
+            dist/steamdeckz-Mac.dmg
+            dist/steamdeckz-win.exe
+            dist/steamdeckz-win-portable.exe
           if-no-files-found: error
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [plugin, app]
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { path: out, merge-multiple: true }
+      - name: Checksums
+        run: cd out && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
       - uses: softprops/action-gh-release@v2
         with:
-          files: out/*
-          generate_release_notes: true
+          name: SteamdeckZ ${{ github.ref_name }}
+          body_path: RELEASE_NOTES.md
+          files: |
+            out/steamdeckz-Mac.dmg
+            out/steamdeckz-win.exe
+            out/steamdeckz-win-portable.exe
+            out/steamdeckz-plugin-for-streamdeck.streamDeckPlugin
+            out/SHA256SUMS.txt
