@@ -46,7 +46,6 @@ Get the files from the [**latest release**](https://github.com/Rafifditya/Steamd
 | **`steamdeckz-plugin-for-streamdeck.streamDeckPlugin`** | Native **Elgato Stream Deck plugin**. You configure each key directly in the Stream Deck app. | You already use the Elgato Stream Deck app and want switcher keys next to your other keys. |
 | **`steamdeckz-Mac.dmg`** | **Desktop app** for macOS 12+, universal (Apple Silicon + Intel). | You want the full switcher: touch panel, tablets, layout editor, multi-deck pages. |
 | **`steamdeckz-win.exe`** | **Desktop app** installer for Windows 10/11 (x64). | Same as above, on Windows. |
-| `steamdeckz-win-portable.exe` | Windows desktop app with no install. Settings live next to the `.exe`. | Running from a USB stick or a locked-down PC. |
 
 > **Plugin or app?** Pick one per computer. The **plugin** runs inside the Elgato software. The **desktop app** drives Stream Decks directly, so quit the Elgato app while it runs. The app adds the touch panel, tablet control and a visual layout editor.
 
@@ -190,7 +189,7 @@ test/                mocks + tests
 git tag v1.0.0 && git push origin v1.0.0
 ```
 
-GitHub Actions runs every test, builds **steamdeckz-Mac.dmg**, **steamdeckz-win.exe**, the portable build and the **Stream Deck plugin**, and publishes them with checksums to a GitHub Release.
+GitHub Actions runs every test, builds **steamdeckz-Mac.dmg**, **steamdeckz-win.exe** and the **Stream Deck plugin**, and publishes those three files to a GitHub Release.
 
 Optional signing secrets: `MAC_CERT_P12_BASE64`, `MAC_CERT_PASSWORD`, `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, `APPLE_TEAM_ID` (macOS sign + notarize) and `WIN_CERT_PFX_BASE64`, `WIN_CERT_PASSWORD` (Windows).
 
