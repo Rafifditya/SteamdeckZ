@@ -9,6 +9,7 @@ Turn Elgato Stream Decks, or any tablet, into a broadcast video switcher for **v
 | **steamdeckz-plugin-for-streamdeck.streamDeckPlugin** | Elgato Stream Deck plugin. Double-click to install, then configure each key in the Stream Deck app. Stream Deck 6.5+, macOS 12+ / Windows 10+. |
 | **steamdeckz-Mac.dmg** | Desktop app for macOS 12+, universal (Apple Silicon + Intel) |
 | **steamdeckz-win.exe** | Desktop app installer for Windows 10/11 x64 |
+| steamdeckz-win-portable.exe | Windows desktop app, no install |
 
 ### What's in 1.0
 - Program / Preview buses with live red/green tally, CUT, AUTO, T-bar and Fade to Black

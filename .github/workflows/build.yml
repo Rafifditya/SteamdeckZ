@@ -129,4 +129,5 @@ jobs:
           files: |
             out/steamdeckz-Mac.dmg
             out/steamdeckz-win.exe
+            out/steamdeckz-win-portable.exe
             out/steamdeckz-plugin-for-streamdeck.streamDeckPlugin
